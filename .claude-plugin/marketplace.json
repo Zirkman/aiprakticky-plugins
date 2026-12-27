@@ -1,0 +1,12 @@
+{
+  "name": "aiprakticky",
+  "description": "Pluginy pre Claude Code od AI Prakticky, pre slovenských a českých používateľov.",
+  "owner": { "name": "AI Prakticky", "url": "https://aiprakticky.sk" },
+  "plugins": [
+    {
+      "name": "rozhodni",
+      "source": "./plugins/rozhodni",
+      "description": "Panel vedľa chatu, v ktorom Claude zbiera otázky na teba. Odpovieš klikom a všetko odošleš naraz."
+    }
+  ]
+}
