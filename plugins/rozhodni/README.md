@@ -42,7 +42,7 @@ Tlačidlá a popisy v paneli sú po slovensky. Samotné otázky píše Claude v 
 
 - Pridá Claudovi dva nástroje (vložiť otázku, odstrániť otázku) a príkaz `/rozhodni`.
 - Keď v paneli čakajú odpovede, pridá ich pred tvoju ďalšiu správu. Keď čakajú nezodpovedané otázky, pripojí k správe pre Clauda ich zoznam. Ten v chate nevidíš.
-- Pri novej otázke ti ukáže upozornenie. V termináli cmux na to spustí jeho príkaz `cmux notify`, inde použije upozornenia Claude Code.
+- Pri novej otázke ti ukáže upozornenie. V termináli cmux na to spustí jeho príkaz `cmux notify`, inde použije upozornenia Claude Code. Zo session na pozadí (`claude --bg`) príde upozornenie, len keď ju máš otvorenú.
 - Otázky a odpovede ukladá len do danej konverzácie. Sám nič neposiela na internet a nečíta tvoje súbory.
 
 ## Kde funguje

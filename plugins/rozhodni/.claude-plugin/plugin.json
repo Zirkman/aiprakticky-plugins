@@ -1,6 +1,6 @@
 {
   "name": "rozhodni",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Panel vedľa chatu, v ktorom Claude zbiera otázky na teba. Odpovieš klikom a všetko odošleš naraz.",
   "author": { "name": "AI Prakticky", "url": "https://aiprakticky.sk" },
   "homepage": "https://github.com/Zirkman/aiprakticky-plugins",

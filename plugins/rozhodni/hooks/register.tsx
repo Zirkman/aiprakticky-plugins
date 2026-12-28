@@ -505,10 +505,14 @@ const isOff = async ($: EngineInterface) => isSwitchedOff || isHeadless(isIntera
  * `$.ui.notify` does reach cmux through its Notification hook, but cmux shows only a finished
  * turn, an idle prompt or an approval, and drops a notification that arrives while the agent still
  * works as "stale", which is exactly when a question is posted.
- * Elsewhere (the Claude app, a plain terminal) their own notification channel.
+ * Elsewhere (the Claude app, a plain terminal, a background session) their own notification channel.
  */
 const notifyNew = async ($: EngineInterface, text: string) => {
-  const surface = await $.env.get('CMUX_SURFACE_ID')
+  // A background session (`claude --bg`) carries the tab of whoever started the background service,
+  // the same one for all of them: cmux would mark another session's tab. The user's channel writes
+  // to the terminal that has the session open; with none open nothing arrives.
+  const isBackground = (await $.env.get('CLAUDE_CODE_SESSION_KIND')) === 'bg'
+  const surface = isBackground ? undefined : await $.env.get('CMUX_SURFACE_ID')
   const cli = await $.env.get('CMUX_BUNDLED_CLI_PATH')
   if (surface && cli) {
     const ran = await $.process.run([cli, 'notify', '--title', 'Rozhodni', '--body', text, '--surface', surface]).catch(() => undefined)

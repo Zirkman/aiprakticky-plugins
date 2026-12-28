@@ -30,7 +30,7 @@ const PANE = {
   },
 } as const
 
-type World = { drop?: string; placed?: boolean; hold?: boolean; shown?: boolean; off?: boolean; surfaces?: string[]; unlisted?: boolean; cmux?: 'ok' | 'fails' }
+type World = { drop?: string; placed?: boolean; hold?: boolean; shown?: boolean; off?: boolean; surfaces?: string[]; unlisted?: boolean; cmux?: 'ok' | 'fails'; isBackground?: boolean }
 
 /** The engine beneath the plugin: pane placement, focus moves, toasts, and the prompts it submits. */
 function world(on: On, w: World = {}) {
@@ -92,7 +92,10 @@ function world(on: On, w: World = {}) {
   on('session.surfaces', () => ({ value: w.surfaces ?? ['terminal'] }) as never)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   // inside cmux the session carries its tab's id and the path of cmux's own CLI
-  const cmuxEnv: Record<string, string> = w.cmux ? { CMUX_SURFACE_ID: 'S-1', CMUX_BUNDLED_CLI_PATH: '/cmux' } : {}
+  const cmuxEnv: Record<string, string> = {
+    ...(w.cmux ? { CMUX_SURFACE_ID: 'S-1', CMUX_BUNDLED_CLI_PATH: '/cmux' } : {}),
+    ...(w.isBackground ? { CLAUDE_CODE_SESSION_KIND: 'bg' } : {}),
+  }
   on('env.get', ($, e) => {
     const name = (e as { name: string }).name
     return { value: name === 'ROZHODNI_PANE' && w.off ? 'off' : cmuxEnv[name] } as never
@@ -167,6 +170,15 @@ describe('posting', () => {
     await until(() => w.runs.length === 1)
     expect(w.runs[0]).toEqual(['/cmux', 'notify', '--title', 'Rozhodni', '--body', `1 rozhodnutie čaká na teba: ${VETVA.title}`, '--surface', 'S-1'])
     expect(w.notifies).toHaveLength(0)
+  })
+
+  test('a background session never notifies through cmux: the tab id it carries belongs to another session', async ($, on) => {
+    const w = world(on, { cmux: 'ok', isBackground: true })
+    await start($)
+    await post($, [VETVA])
+    await until(() => w.notifies.length === 1)
+    expect(w.runs).toHaveLength(0)
+    expect(w.notifies[0]!.text).toContain(VETVA.title)
   })
 
   test('when cmux notify fails, their own channel still carries it', async ($, on) => {
